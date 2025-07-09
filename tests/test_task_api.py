@@ -1,8 +1,7 @@
-from app.main import app
-
-
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+
+from app.main import app
 
 BASE_URL = '/api/v1/task'
 

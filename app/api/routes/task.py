@@ -4,4 +4,4 @@ router = APIRouter(prefix="/task",tags=["task"])
 
 @router.get('/')
 def info():
-    return {"API working"}
+    return {"message" : "API working", "api_version" : "v1","created" : "2025", "developer" : "chocolatewafer"}
