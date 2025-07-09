@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-app = APIRouter(prefix="/task",tags=["task"])
+router = APIRouter(prefix="/task",tags=["task"])
 
-@app.get('/')
+@router.get('/')
 def info():
     return {"API working"}
