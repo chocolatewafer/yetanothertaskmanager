@@ -25,6 +25,30 @@ def test_add_task():
         "message": "task added",
         "task_id": "0",
         "task_completed": "False",
-        "date": "2025-07-09",
+        "date": "2025-07-10",
         "time": "",
+    }
+
+
+def test_get_all_tasks():
+    response = testapp.get(url=f"{BASE_URL}/all/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "all tasks",
+        "tasks": [
+            {
+                "id": "1",
+                "detail": "test task 1",
+                "task_completed": False,
+                "date": "2025-07-10",
+                "time": "",
+            },
+            {
+                "id": "2",
+                "detail": "test task 2",
+                "task_completed": False,
+                "date": "2025-07-10",
+                "time": "",
+            },
+        ],
     }
