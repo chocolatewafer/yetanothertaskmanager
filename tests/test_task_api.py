@@ -11,6 +11,8 @@ testapp = TestClient(app)
 # handle time
 FIXED_TIME = datetime(2025, 11, 7, 5, 30)
 FIXED_TIME_STR = FIXED_TIME.strftime("%Y-%m-%d %H:%M")
+FUTURE_TIME = FIXED_TIME + timedelta(minutes=30)
+FUTURE_TIME_STR = FUTURE_TIME.strftime("%Y-%m-%d %H:%M")
 
 
 class MockDateTime(datetime):
@@ -58,9 +60,24 @@ def test_add_task(monkeypatch):
     }
 
 
-def test_get_all_tasks():
-    future = datetime.now() + timedelta(minutes=30)
+def test_add_task_with_due_date(monkeypatch):
+    task = {"name": "new test", "detail": "test task 2", "due": FUTURE_TIME_STR}
 
+    monkeypatch.setattr("app.api.routes.task.datetime", MockDateTime)
+    response = testapp.post(url=f"{BASE_URL}/new/", json=task)
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "task added",
+        "id": 2,
+        "name": "new test",
+        "detail": "test task 2",
+        "created": FIXED_TIME_STR,
+        "completed": None,
+        "due": FUTURE_TIME_STR,
+    }
+
+
+def test_get_all_tasks():
     response = testapp.get(url=f"{BASE_URL}/all/")
     assert response.status_code == 200
     assert response.json() == {
@@ -70,17 +87,17 @@ def test_get_all_tasks():
                 "id": 1,
                 "name": "test",
                 "detail": "test task 1",
-                "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "created": FIXED_TIME_STR,
                 "completed": None,
-                "due": "",
+                "due": None,
             },
             {
                 "id": 2,
                 "name": "new test",
                 "detail": "test task 2",
-                "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "created": FIXED_TIME_STR,
                 "completed": None,
-                "due": future.strftime("%Y-%m-%d %H:%M"),
+                "due": FUTURE_TIME_STR,
             },
         ],
     }
@@ -94,9 +111,9 @@ def test_set_task_completed():
         "id": f"{task_id}",
         "name": "test",
         "detail": "test task 1",
-        "created": "2025-07-10",
-        "completed": "",
-        "due": "",
+        "created": FIXED_TIME_STR,
+        "completed": FUTURE_TIME_STR,
+        "due": None,
     }
 
 
