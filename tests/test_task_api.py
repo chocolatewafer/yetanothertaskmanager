@@ -23,10 +23,11 @@ def test_add_task():
     assert response.status_code == 200
     assert response.json() == {
         "message": "task added",
-        "task_id": "0",
-        "task_completed": "False",
-        "date": "2025-07-10",
-        "time": "",
+        "task_id": "1",
+        "task_name": "test",
+        "created": "",
+        "completed": "",
+        "due": "",
     }
 
 
@@ -38,17 +39,34 @@ def test_get_all_tasks():
         "tasks": [
             {
                 "id": "1",
+                "name": "test",
                 "detail": "test task 1",
-                "task_completed": False,
-                "date": "2025-07-10",
-                "time": "",
+                "created": "",
+                "completed": "",
+                "due": "",
             },
             {
                 "id": "2",
+                "name": "new test",
                 "detail": "test task 2",
                 "task_completed": False,
-                "date": "2025-07-10",
-                "time": "",
+                "created": "",
+                "completed": "",
+                "due": "",
             },
         ],
+    }
+
+
+def test_set_task_completed():
+    task_id = 1
+    response = testapp.post(url=f"{BASE_URL}/{task_id}/complete/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": f"{task_id}",
+        "detail": "test task 1",
+        "task_completed": True,
+        "created": "2025-07-10",
+        "completed": "",
+        "due": "",
     }
