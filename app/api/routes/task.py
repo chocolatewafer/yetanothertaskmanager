@@ -68,8 +68,8 @@ def get_all_tasks():
     return {"message": "No tasks to show!"}
 
 
-@router.post("/new")
-def add_new_task(task: TaskCreate):
+@router.post("/new", response_model=TaskResponse)
+def add_new_task(task: TaskCreate) -> TaskResponse:
     global task_id_count
 
     new_task = Task(
