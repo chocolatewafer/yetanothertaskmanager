@@ -117,6 +117,20 @@ def test_set_task_completed():
     }
 
 
+def test_get_task_by_id():
+    task_id = 1
+    response = testapp.get(url=f"{BASE_URL}/{task_id}/complete/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": f"{task_id}",
+        "name": "test",
+        "detail": "test task 1",
+        "created": FIXED_TIME_STR,
+        "completed": FUTURE_TIME_STR,
+        "due": None,
+    }
+
+
 def test_delete_task():
     task_id = 1
     response = testapp.post(url=f"{BASE_URL}/{task_id}/delete/")
