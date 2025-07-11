@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -23,15 +25,20 @@ def test_api_root_working():
 
 
 def test_add_task():
-    response = testapp.post(url=f"{BASE_URL}/new/")
+    task = {
+        "name": "test",
+        "detail": "test task 1",
+    }
+    response = testapp.post(url=f"{BASE_URL}/new/", json=task)
     assert response.status_code == 200
     assert response.json() == {
         "message": "task added",
-        "task_id": "1",
-        "task_name": "test",
-        "created": "",
-        "completed": "",
-        "due": "",
+        "id": 1,
+        "name": "test",
+        "detail": "test task 1",
+        "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "completed": None,
+        "due": None,
     }
 
 
