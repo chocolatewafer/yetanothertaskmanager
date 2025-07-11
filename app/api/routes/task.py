@@ -2,6 +2,8 @@ from fastapi import APIRouter
 
 router = APIRouter(prefix="/task", tags=["task"])
 
+all_tasks = []
+
 
 @router.get("/")
 def info():
@@ -12,3 +14,8 @@ def info():
         "created": "2025",
         "developer": "chocolatewafer",
     }
+
+
+@router.get("/all")
+def get_all_tasks():
+    return all_tasks
