@@ -11,22 +11,47 @@ task_id_count = 1
 
 
 class TaskCreate(BaseModel):
+    """
+    Validator for creating Tasks via APIs
+    """
+
     name: str
-    detail: str
+    detail: Optional[str] = None
     due: Optional[datetime] = None
 
 
 class Task(BaseModel):
+    """
+    Base validator for a Task with all fields
+    """
+
     id: int
     name: str
-    detail: str
+    detail: Optional[str] = None
     created: datetime
     completed: Optional[datetime] = None
     due: Optional[datetime] = None
+    deleted: bool = False
+    pre: int = 0
+
+
+class TaskResponse(BaseModel):
+    """
+    Validator for providing Task info in a response
+    """
+
+    message: str
+    id: int
+    name: str
+    detail: Optional[str] = None
+    created: Optional[str] = None
+    completed: Optional[str] = None
+    due: Optional[str] = None
 
 
 @router.get("/")
 def info():
+    """Info about the API"""
     return {
         "message": "API working",
         "api_version": "v1",
@@ -64,14 +89,12 @@ def add_new_task(task: TaskCreate):
     )
     due = new_task.due.strftime("%Y-%m-%d %H:%M") if new_task.due else None
 
-    response = {
-        "message": "task added",
-        "id": new_task.id,
-        "name": new_task.name,
-        "detail": new_task.detail,
-        "created": created,
-        "completed": completed,
-        "due": due,
-    }
-
-    return response
+    return TaskResponse(
+        message="task added",
+        id=new_task.id,
+        name=new_task.name,
+        detail=new_task.detail,
+        created=created,
+        completed=completed,
+        due=due,
+    )
