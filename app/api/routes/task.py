@@ -30,4 +30,6 @@ def info():
 
 @router.get("/all")
 def get_all_tasks():
-    return all_tasks
+    if len(all_tasks) > 0:
+        return all_tasks
+    return {"message": "No tasks to show!"}
