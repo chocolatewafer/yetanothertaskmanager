@@ -53,7 +53,6 @@ def test_get_all_tasks():
                 "id": "2",
                 "name": "new test",
                 "detail": "test task 2",
-                "task_completed": False,
                 "created": "",
                 "completed": "",
                 "due": "",
@@ -68,10 +67,21 @@ def test_set_task_completed():
     assert response.status_code == 200
     assert response.json() == {
         "id": f"{task_id}",
-        "detail": "test task 1",
         "name": "test",
-        "task_completed": True,
+        "detail": "test task 1",
         "created": "2025-07-10",
         "completed": "",
         "due": "",
+    }
+
+
+def test_delete_task():
+    task_id = 1
+    response = testapp.post(url=f"{BASE_URL}/{task_id}/delete/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "task deleted",
+        "id": f"{task_id}",
+        "detail": "test task 1",
+        "name": "test",
     }
