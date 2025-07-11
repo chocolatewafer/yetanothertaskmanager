@@ -105,7 +105,7 @@ def test_get_all_tasks():
 
 def test_set_task_completed():
     task_id = 1
-    response = testapp.post(url=f"{BASE_URL}/{task_id}/complete/")
+    response = testapp.post(url=f"{BASE_URL}/{task_id}/complete/", json=FUTURE_TIME_STR)
     assert response.status_code == 200
     assert response.json() == {
         "id": f"{task_id}",
