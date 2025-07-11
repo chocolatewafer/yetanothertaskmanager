@@ -8,11 +8,15 @@ testapp = TestClient(app)
 
 
 def test_api_root_working():
+    """
+    test the API root is working or not. The root is usually at URL/api/version/task/
+    """
     response = testapp.get(f"{BASE_URL}/")
     assert response.status_code == 200
     assert response.json() == {
         "message": "API working",
         "api_version": "v1",
+        "api_name": "Yet Another Task Manager",
         "created": "2025",
         "developer": "chocolatewafer",
     }
@@ -65,6 +69,7 @@ def test_set_task_completed():
     assert response.json() == {
         "id": f"{task_id}",
         "detail": "test task 1",
+        "name": "test",
         "task_completed": True,
         "created": "2025-07-10",
         "completed": "",
