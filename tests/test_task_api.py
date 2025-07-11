@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -7,6 +7,20 @@ from app.main import app
 BASE_URL = "/api/v1/task"
 
 testapp = TestClient(app)
+
+# handle time
+FIXED_TIME = datetime(2025, 11, 7, 5, 30)
+FIXED_TIME_STR = FIXED_TIME.strftime("%Y-%m-%d %H:%M")
+
+
+class MockDateTime(datetime):
+    """
+    return a fixed time and date for testing. Used with monkeypatch
+    """
+
+    @classmethod
+    def now(cls):
+        return FIXED_TIME
 
 
 def test_api_root_working():
@@ -24,11 +38,13 @@ def test_api_root_working():
     }
 
 
-def test_add_task():
+def test_add_task(monkeypatch):
     task = {
         "name": "test",
         "detail": "test task 1",
     }
+
+    monkeypatch.setattr("app.api.routes.task.datetime", MockDateTime)
     response = testapp.post(url=f"{BASE_URL}/new/", json=task)
     assert response.status_code == 200
     assert response.json() == {
@@ -36,33 +52,35 @@ def test_add_task():
         "id": 1,
         "name": "test",
         "detail": "test task 1",
-        "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "created": FIXED_TIME_STR,
         "completed": None,
         "due": None,
     }
 
 
 def test_get_all_tasks():
+    future = datetime.now() + timedelta(minutes=30)
+
     response = testapp.get(url=f"{BASE_URL}/all/")
     assert response.status_code == 200
     assert response.json() == {
         "message": "all tasks",
         "tasks": [
             {
-                "id": "1",
+                "id": 1,
                 "name": "test",
                 "detail": "test task 1",
-                "created": "",
-                "completed": "",
+                "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "completed": None,
                 "due": "",
             },
             {
-                "id": "2",
+                "id": 2,
                 "name": "new test",
                 "detail": "test task 2",
-                "created": "",
-                "completed": "",
-                "due": "",
+                "created": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "completed": None,
+                "due": future.strftime("%Y-%m-%d %H:%M"),
             },
         ],
     }
