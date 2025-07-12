@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -22,7 +22,7 @@ class TaskCreate(BaseModel):
 
 class Task(BaseModel):
     """
-    Base validator for a Task with all fields
+    Base model for Task that lives in the Server
     """
 
     id: int
@@ -35,18 +35,34 @@ class Task(BaseModel):
     pre: int = 0
 
 
-class TaskResponse(BaseModel):
+class BaseTaskResponse(BaseModel):
     """
-    Validator for providing Task info in a response
+    Base Validator for providing Task info Response to api calls
     """
 
-    message: str
     id: int
     name: str
     detail: Optional[str] = None
     created: Optional[str] = None
     completed: Optional[str] = None
     due: Optional[str] = None
+
+
+class TaskResponse(BaseTaskResponse):
+    """
+    Validator for providing Task info in a response
+    """
+
+    message: str
+
+
+class ListResponse(BaseModel):
+    """
+    Validator for providing Task info as a List response
+    """
+
+    message: str
+    tasks: Optional[List[BaseTaskResponse]] = None
 
 
 @router.get("/")
@@ -61,11 +77,29 @@ def info():
     }
 
 
-@router.get("/all")
-def get_all_tasks():
+@router.get("/all", response_model=ListResponse)
+def get_all_tasks() -> ListResponse:
     if len(all_tasks) > 0:
-        return all_tasks
-    return {"message": "No tasks to show!"}
+        tasklist = []
+        for t in all_tasks:
+            created = t.created.strftime("%Y-%m-%d %H:%M") if t.created else None
+            completed = t.completed.strftime("%Y-%m-%d %H:%M") if t.completed else None
+            due = t.due.strftime("%Y-%m-%d %H:%M") if t.due else None
+            tasklist.append(
+                BaseTaskResponse(
+                    id=t.id,
+                    name=t.name,
+                    detail=t.detail,
+                    created=created,
+                    completed=completed,
+                    due=due,
+                )
+            )
+
+        response = ListResponse(message="all tasks", tasks=tasklist)
+        return response
+
+    return ListResponse(message="No tasks to show!")
 
 
 @router.post("/new", response_model=TaskResponse)
