@@ -85,19 +85,22 @@ def get_all_tasks() -> ListResponse:
     if len(all_tasks) > 0:
         tasklist = []
         for t in all_tasks.values():
-            created = t.created.strftime("%Y-%m-%d %H:%M") if t.created else None
-            completed = t.completed.strftime("%Y-%m-%d %H:%M") if t.completed else None
-            due = t.due.strftime("%Y-%m-%d %H:%M") if t.due else None
-            tasklist.append(
-                BaseTaskResponse(
-                    id=t.id,
-                    name=t.name,
-                    detail=t.detail,
-                    created=created,
-                    completed=completed,
-                    due=due,
+            if not t.deleted:
+                created = t.created.strftime("%Y-%m-%d %H:%M") if t.created else None
+                completed = (
+                    t.completed.strftime("%Y-%m-%d %H:%M") if t.completed else None
                 )
-            )
+                due = t.due.strftime("%Y-%m-%d %H:%M") if t.due else None
+                tasklist.append(
+                    BaseTaskResponse(
+                        id=t.id,
+                        name=t.name,
+                        detail=t.detail,
+                        created=created,
+                        completed=completed,
+                        due=due,
+                    )
+                )
 
         response = ListResponse(message="all tasks", tasks=tasklist)
         return response
@@ -137,7 +140,7 @@ def add_new_task(task: TaskCreate) -> TaskResponse:
     )
 
 
-@router.post("/{id}/complete")
+@router.patch("/{id}/complete")
 def complete_task(id: int):
     if not all_tasks[id].completed:
         all_tasks[id].completed = datetime.now()
@@ -154,3 +157,34 @@ def complete_task(id: int):
             if all_tasks[id].due
             else None,
         )
+
+
+@router.get("/{id}", response_model=BaseTaskResponse)
+def get_task_by_id(id: int) -> BaseTaskResponse:
+    if id in all_tasks.keys():
+        if not all_tasks[id].deleted:
+            t = all_tasks[id]
+            created = t.created.strftime("%Y-%m-%d %H:%M") if t.created else None
+            completed = t.completed.strftime("%Y-%m-%d %H:%M") if t.completed else None
+            due = t.due.strftime("%Y-%m-%d %H:%M") if t.due else None
+            response = BaseTaskResponse(
+                id=t.id,
+                name=t.name,
+                detail=t.detail,
+                created=created,
+                completed=completed,
+                due=due,
+            )
+            return response
+
+    return TaskResponse(message="Task not found!")
+
+
+@router.delete("/{id}/delete")
+def del_task_by_id(id: int):
+    if id in all_tasks.keys():
+        all_tasks[id].deleted = True
+        item = dict(message="task deleted", id=id, name=all_tasks[id].name)
+        return item
+    else:
+        return dict(message="Could not delete task!")
