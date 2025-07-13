@@ -106,7 +106,7 @@ def test_get_all_tasks():
 def test_set_task_completed(monkeypatch):
     task_id = 1
     monkeypatch.setattr("app.api.routes.task.datetime", MockDateTime)
-    response = testapp.post(url=f"{BASE_URL}/{task_id}/complete/")
+    response = testapp.patch(url=f"{BASE_URL}/{task_id}/complete/")
     assert response.status_code == 200
     assert response.json() == {
         "message": "task completed",
@@ -135,11 +135,10 @@ def test_get_task_by_id():
 
 def test_delete_task():
     task_id = 1
-    response = testapp.post(url=f"{BASE_URL}/{task_id}/delete/")
+    response = testapp.delete(url=f"{BASE_URL}/{task_id}/delete/")
     assert response.status_code == 200
     assert response.json() == {
         "message": "task deleted",
-        "id": f"{task_id}",
-        "detail": "test task 1",
+        "id": task_id,
         "name": "test",
     }
