@@ -6,9 +6,6 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/task", tags=["task"])
 
-all_tasks = []
-task_id_count = 1
-
 
 class TaskCreate(BaseModel):
     """
@@ -65,6 +62,12 @@ class ListResponse(BaseModel):
     tasks: Optional[List[BaseTaskResponse]] = None
 
 
+# Initializations
+all_tasks: dict[int, Task] = {}
+task_id_count = 1
+
+
+# APIs
 @router.get("/")
 def info():
     """Info about the API"""
@@ -81,7 +84,7 @@ def info():
 def get_all_tasks() -> ListResponse:
     if len(all_tasks) > 0:
         tasklist = []
-        for t in all_tasks:
+        for t in all_tasks.values():
             created = t.created.strftime("%Y-%m-%d %H:%M") if t.created else None
             completed = t.completed.strftime("%Y-%m-%d %H:%M") if t.completed else None
             due = t.due.strftime("%Y-%m-%d %H:%M") if t.due else None
@@ -114,7 +117,7 @@ def add_new_task(task: TaskCreate) -> TaskResponse:
         completed=None,
         due=task.due,
     )
-    all_tasks.append(new_task)
+    all_tasks[task_id_count] = new_task
     task_id_count += 1
 
     created = new_task.created.strftime("%Y-%m-%d %H:%M") if new_task.created else None
@@ -132,3 +135,22 @@ def add_new_task(task: TaskCreate) -> TaskResponse:
         completed=completed,
         due=due,
     )
+
+
+@router.post("/{id}/complete")
+def complete_task(id: int):
+    if not all_tasks[id].completed:
+        all_tasks[id].completed = datetime.now()
+        return TaskResponse(
+            message="task completed",
+            id=all_tasks[id].id,
+            name=all_tasks[id].name,
+            detail=all_tasks[id].detail,
+            created=all_tasks[id].created.strftime("%Y-%m-%d %H:%M"),
+            completed=all_tasks[id].completed.strftime("%Y-%m-%d %H:%M")
+            if all_tasks[id].completed
+            else None,
+            due=all_tasks[id].due.strftime("%Y-%m-%d %H:%M")
+            if all_tasks[id].due
+            else None,
+        )
