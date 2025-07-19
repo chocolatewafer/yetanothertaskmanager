@@ -1,9 +1,9 @@
 import firebase_admin
 from firebase_admin import credentials, messaging
 
-cred = credentials.Certificate(
-    "app/secrets/yetanothertaskmanager-firebase-adminsdk-key.json"
-)
+from app.core.config import PATH_TO_SERVICE_ACC_KEY
+
+cred = credentials.Certificate(PATH_TO_SERVICE_ACC_KEY)
 firebase_admin.initialize_app(cred)
 
 
