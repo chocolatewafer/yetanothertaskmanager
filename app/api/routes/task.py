@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/task", tags=["task"])
@@ -105,7 +105,7 @@ def get_all_tasks() -> ListResponse:
         response = ListResponse(message="all tasks", tasks=tasklist)
         return response
 
-    return ListResponse(message="No tasks to show!")
+    raise HTTPException(status_code=404, detail="No tasks to show!")
 
 
 @router.post("/new", response_model=TaskResponse)
@@ -142,21 +142,27 @@ def add_new_task(task: TaskCreate) -> TaskResponse:
 
 @router.patch("/{id}/complete")
 def complete_task(id: int):
-    if not all_tasks[id].completed:
-        all_tasks[id].completed = datetime.now()
-        return TaskResponse(
-            message="task completed",
-            id=all_tasks[id].id,
-            name=all_tasks[id].name,
-            detail=all_tasks[id].detail,
-            created=all_tasks[id].created.strftime("%Y-%m-%d %H:%M"),
-            completed=all_tasks[id].completed.strftime("%Y-%m-%d %H:%M")
-            if all_tasks[id].completed
-            else None,
-            due=all_tasks[id].due.strftime("%Y-%m-%d %H:%M")
-            if all_tasks[id].due
-            else None,
-        )
+    if id in all_tasks.keys():
+        if all_tasks[id].deleted:
+            raise HTTPException(status_code=404, detail="Task not found!")
+        elif not all_tasks[id].completed:
+            all_tasks[id].completed = datetime.now()
+            return TaskResponse(
+                message="task completed",
+                id=all_tasks[id].id,
+                name=all_tasks[id].name,
+                detail=all_tasks[id].detail,
+                created=all_tasks[id].created.strftime("%Y-%m-%d %H:%M"),
+                completed=all_tasks[id].completed.strftime("%Y-%m-%d %H:%M")
+                if all_tasks[id].completed
+                else None,
+                due=all_tasks[id].due.strftime("%Y-%m-%d %H:%M")
+                if all_tasks[id].due
+                else None,
+            )
+        raise HTTPException(status_code=500, detail="Task already completed")
+
+    raise HTTPException(status_code=404, detail="Task not found!")
 
 
 @router.get("/{id}", response_model=BaseTaskResponse)
@@ -177,7 +183,7 @@ def get_task_by_id(id: int) -> BaseTaskResponse:
             )
             return response
 
-    return TaskResponse(message="Task not found!")
+    raise HTTPException(status_code=404, detail="Task not found!")
 
 
 @router.delete("/{id}/delete")
@@ -187,4 +193,4 @@ def del_task_by_id(id: int):
         item = dict(message="task deleted", id=id, name=all_tasks[id].name)
         return item
     else:
-        return dict(message="Could not delete task!")
+        raise HTTPException(status_code=404, detail="Could not delete task!")
