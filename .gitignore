@@ -4,3 +4,5 @@ venv/
 .pytest_cache
 
 *.isorted
+.ruff_cache/
+**/*key.json
