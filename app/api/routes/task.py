@@ -1,10 +1,18 @@
 from datetime import datetime
+from os import getenv
 from typing import List, Optional
 
+import dotenv
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from app.core.config import NOTIFICATION_ENABLED
+from app.services.pushnotification import send_notification
+
 router = APIRouter(prefix="/task", tags=["task"])
+
+dotenv.load_dotenv("app/secrets/.env")
+fcm_service_token = getenv("FCM_TOKEN")
 
 
 class TaskCreate(BaseModel):
@@ -71,6 +79,13 @@ task_id_count = 1
 @router.get("/")
 def info():
     """Info about the API"""
+    if NOTIFICATION_ENABLED:
+        send_notification(
+            fcm_token=fcm_service_token,
+            title="Yet Another Task Manager",
+            body="The YATM API seems to be working!",
+        )
+
     return {
         "message": "API working",
         "api_version": "v1",
