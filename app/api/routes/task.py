@@ -6,7 +6,7 @@ import dotenv
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.core.config import NOTIFICATION_ENABLED
+from app.core.config import FRONTEND_URL, NOTIFICATION_ENABLED
 from app.services.pushnotification import send_notification
 
 router = APIRouter(prefix="/task", tags=["task"])
@@ -144,6 +144,15 @@ def add_new_task(task: TaskCreate) -> TaskResponse:
     )
     due = new_task.due.strftime("%Y-%m-%d %H:%M") if new_task.due else None
 
+    if NOTIFICATION_ENABLED:
+        data = {"url": f"{FRONTEND_URL}/detail.html?id={new_task.id}"}
+        send_notification(
+            fcm_token=fcm_service_token,
+            title="New Task Added!",
+            body="Tap to see task details",
+            payload=data,
+        )
+
     return TaskResponse(
         message="task added",
         id=new_task.id,
@@ -162,6 +171,17 @@ def complete_task(id: int):
             raise HTTPException(status_code=404, detail="Task not found!")
         elif not all_tasks[id].completed:
             all_tasks[id].completed = datetime.now()
+
+            if NOTIFICATION_ENABLED:
+                data = {"url": f"{FRONTEND_URL}/all.html"}
+                print(data)
+                send_notification(
+                    fcm_token=fcm_service_token,
+                    title="Task Completed!",
+                    body="Tap to see all tasks",
+                    payload=data,
+                )
+
             return TaskResponse(
                 message="task completed",
                 id=all_tasks[id].id,

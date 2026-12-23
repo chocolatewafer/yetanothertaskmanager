@@ -8,6 +8,7 @@ API_VERSION_PREFIX = f"/v{int(API_VERSION)}"
 
 
 API_BACKEND_URL = ""
+FRONTEND_URL = "https://9a2e1162c9f3.ngrok-free.app/static"
 
 NOTIFICATION_ENABLED = True
 

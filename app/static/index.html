@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Yet Another Task Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        h2 { margin-top: 2rem; }
+        input, button { margin: 0.5rem 0; padding: 0.5rem; width: 100%; }
+        .task { border: 1px solid #ccc; padding: 1rem; margin-top: 1rem; border-radius: 5px; }
+        .completed { background-color: #e0ffe0; }
+    </style>
+</head>
+<body>
+    <h1>Yet Another Task Manager</h1>
+
+    <h2>Add New Task</h2>
+    <input id="name" placeholder="Task Name">
+    <input id="detail" placeholder="Task Detail">
+    <input id="due" type="datetime-local" placeholder="Due Date">
+    <button onclick="addTask()">Add Task</button>
+
+    <h2>All Tasks</h2>
+    <div id="task-list"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

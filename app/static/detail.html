@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Details - Yet Another Task Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 2rem;
+    background: #f5f5f5;
+    color: #333;
+  }
+
+  .task-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .task-name {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .task-field {
+    margin-bottom: 0.75rem;
+  }
+
+  .field-label {
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: #555;
+  }
+
+  .field-value {
+    font-size: 1rem;
+    margin-top: 0.2rem;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  .status-pending {
+    background: #ffeeba;
+    color: #856404;
+  }
+
+  .status-completed {
+    background: #c3e6cb;
+    color: #155724;
+  }
+
+  .simple-btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background-color: #4a90e2;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+
+  .simple-btn:hover {
+    background-color: #357ab8;
+  }
+
+  .simple-btn.secondary {
+    background-color: #6c757d;
+  }
+
+  .simple-btn.secondary:hover {
+    background-color: #5a6268;
+  }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Task Details</h1>
+
+        <div class="nav-buttons">
+            <a href="/static/index.html" class="nav-btn">Home</a>
+            <a href="/static/all.html" class="nav-btn secondary">All Tasks</a>
+        </div>
+
+        <div id="task-detail" class="loading">
+            Loading task details...
+        </div>
+    </div>
+
+    <script>
+        // Get task ID from URL parameters
+        const getTaskId = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            return id ? parseInt(id) : null;
+        };
+
+        // Dynamically determine the API base URL
+        const getApiBase = () => {
+            const currentHost = window.location.host;
+            const currentProtocol = window.location.protocol;
+
+            if (currentHost.includes('ngrok') || !currentHost.includes('localhost') && !currentHost.includes('127.0.0.1')) {
+                return `${currentProtocol}//${currentHost}/api/v1/task`;
+            }
+
+            return "http://127.0.0.1:8000/api/v1/task";
+        };
+
+        const API_BASE = getApiBase();
+        const TASK_ID = getTaskId();
+
+        console.log('Using API base:', API_BASE);
+        console.log('Task ID:', TASK_ID);
+
+        async function fetchTaskDetail() {
+            if (!TASK_ID) {
+                document.getElementById("task-detail").innerHTML =
+                    '<div class="error">Invalid task ID in URL</div>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/${TASK_ID}`);
+                if (!res.ok) {
+                    throw new Error(`Task not found (${res.status})`);
+                }
+                const task = await res.json();
+                renderTaskDetail(task);
+            } catch (err) {
+                console.error('Error fetching task:', err);
+                document.getElementById("task-detail").innerHTML =
+                    `<div class="error">Task not found or error loading details</div>`;
+            }
+        }
+
+        function renderTaskDetail(task) {
+            const container = document.getElementById("task-detail");
+            const isCompleted = !!task.completed;
+
+            // Check if task is due soon or overdue
+            let dueWarning = '';
+            if (task.due && !isCompleted) {
+                const dueDate = new Date(task.due);
+                const now = new Date();
+                const timeDiff = dueDate.getTime() - now.getTime();
+                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+                if (daysDiff < 0) {
+                    dueWarning = `<div class="due-warning">This task is ${Math.abs(daysDiff)} day(s) overdue!</div>`;
+                } else if (daysDiff <= 3) {
+                    dueWarning = `<div class="due-warning due-soon">This task is due in ${daysDiff} day(s)!</div>`;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="task-card ${isCompleted ? 'completed' : ''}">
+                    <div class="task-name">${task.name}</div>
+
+                    <div class="task-field">
+                        <div class="field-label">Status</div>
+                        <div class="field-value">
+                            <span class="status-badge ${isCompleted ? 'status-completed' : 'status-pending'}">
+                                ${isCompleted ? 'Completed' : 'Pending'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-field">
+                        <div class="field-label">Description</div>
+                        <div class="field-value">${task.detail || 'No details provided'}</div>
+                    </div>
+
+                    <div class="task-field">
+                        <div class="field-label">Created</div>
+                        <div class="field-value">${task.created || 'Unknown'}</div>
+                    </div>
+
+                    <div class="task-field">
+                        <div class="field-label">Due Date</div>
+                        <div class="field-value">${task.due || 'No due date set'}</div>
+                    </div>
+
+                    ${isCompleted ? `
+                        <div class="task-field">
+                            <div class="field-label">Completed</div>
+                            <div class="field-value">${task.completed}</div>
+                        </div>
+                    ` : ''}
+
+                    ${dueWarning}
+
+                    <div class="action-buttons">
+                        ${!isCompleted ? `
+                            <button class="action-btn" onclick="completeTask()">
+                                Mark Complete
+                            </button>
+                        ` : ''}
+                        <button class="action-btn danger" onclick="deleteTask()">
+                            Delete Task
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function completeTask() {
+            try {
+                const res = await fetch(`${API_BASE}/${TASK_ID}/complete`, {
+                    method: "PATCH"
+                });
+
+                if (res.ok) {
+                    alert("Task marked as complete! 🎉");
+                    fetchTaskDetail(); // Refresh the view
+                } else {
+                    const errorData = await res.json();
+                    alert(`Failed to complete task: ${errorData.detail || 'Unknown error'}`);
+                }
+            } catch (err) {
+                console.error('Error completing task:', err);
+                alert("Failed to complete task - network error");
+            }
+        }
+
+        async function deleteTask() {
+            if (confirm("Are you sure you want to delete this task? This action cannot be undone.")) {
+                try {
+                    const res = await fetch(`${API_BASE}/${TASK_ID}/delete`, {
+                        method: "DELETE"
+                    });
+
+                    if (res.ok) {
+                        alert("Task deleted successfully!");
+                        window.location.href = "/all.html";
+                    } else {
+                        const errorData = await res.json();
+                        alert(`Failed to delete task: ${errorData.detail || 'Unknown error'}`);
+                    }
+                } catch (err) {
+                    console.error('Error deleting task:', err);
+                    alert("Failed to delete task - network error");
+                }
+            }
+        }
+
+        // Load task details when page loads
+        window.addEventListener("load", () => {
+            fetchTaskDetail();
+        });
+    </script>
+</body>
+</html>

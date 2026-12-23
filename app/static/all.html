@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Tasks - Yet Another Task Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 2rem;
+        background: #f4f4f4;
+        color: #333;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+        color: #444;
+    }
+
+    .home-btn {
+        display: inline-block;
+        background: #667eea;
+        color: #fff;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-weight: bold;
+    }
+
+    .task {
+        background: #fafafa;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .completed {
+        background: #e6ffed;
+        border-color: #b7f5c1;
+    }
+
+    .task-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .task-detail {
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .task-meta {
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .task-actions {
+        margin-top: 1rem;
+    }
+
+    .complete-btn,
+    .detail-btn {
+        background: #4a90e2;
+        color: #fff;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+    }
+
+    .complete-btn {
+        background: #38a169;
+    }
+
+    .no-tasks {
+        text-align: center;
+        color: #888;
+        font-style: italic;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 8px;
+    }
+
+    .loading {
+        text-align: center;
+        color: #555;
+        padding: 2rem;
+    }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <h1>All Tasks</h1>
+
+        <a href="/static/index.html" class="home-btn">Home</a>
+
+        <div id="task-list" class="loading">
+            Loading tasks...
+        </div>
+    </div>
+
+    <script>
+        // Dynamically determine the API base URL
+        const getApiBase = () => {
+            return "https://9a2e1162c9f3.ngrok-free.app/api/v1/task";
+        };
+
+        const API_BASE = getApiBase();
+        console.log('Using API base:', API_BASE);
+
+        async function fetchTasks() {
+            try {
+                const res = await fetch(`${API_BASE}/all`);
+                if (!res.ok) throw new Error("No tasks found");
+                const data = await res.json();
+                renderTasks(data.tasks);
+            } catch (err) {
+                console.error('Error fetching tasks:', err);
+                document.getElementById("task-list").innerHTML = '<div class="no-tasks">No tasks found</div>';
+            }
+        }
+
+        function renderTasks(tasks) {
+            const list = document.getElementById("task-list");
+
+            if (!tasks || tasks.length === 0) {
+                list.innerHTML = '<div class="no-tasks">No tasks available</div>';
+                return;
+            }
+
+            list.innerHTML = "";
+            tasks.forEach(task => {
+                const div = document.createElement("div");
+                div.className = "task" + (task.completed ? " completed" : "");
+
+                div.innerHTML = `
+                    <div class="task-name">${task.name}</div>
+                    <div class="task-detail">${task.detail || 'No details provided'}</div>
+                    <div class="task-meta">
+                        <strong>Created:</strong> ${task.created || "N/A"} |
+                        <strong>Due:</strong> ${task.due || "N/A"}
+                        ${task.completed ? `<br><strong>Completed:</strong> ${task.completed}` : ""}
+                    </div>
+                    <div class="task-actions">
+                        <button class="detail-btn" onclick="viewTaskDetail(${task.id})">View Details</button>
+                        ${!task.completed ? `<button class="complete-btn" onclick="completeTask(${task.id})">Mark Complete</button>` : ""}
+                    </div>
+                `;
+
+                list.appendChild(div);
+            });
+        }
+
+        function viewTaskDetail(id) {
+            // Use URL parameter instead of path
+            window.location.href = `./detail.html?id=${id}`;
+        }
+
+        async function completeTask(id) {
+            try {
+                const res = await fetch(`${API_BASE}/${id}/complete`, {
+                    method: "PATCH"
+                });
+
+                if (res.ok) {
+                    alert("Task marked as complete! 🎉");
+                    fetchTasks();
+                } else {
+                    const errorData = await res.json();
+                    alert(`Failed to complete task: ${errorData.detail || 'Unknown error'}`);
+                }
+            } catch (err) {
+                console.error('Error completing task:', err);
+                alert("Failed to complete task - network error");
+            }
+        }
+
+        // Load tasks when page loads
+        window.addEventListener("load", () => {
+            fetchTasks();
+        });
+    </script>
+</body>
+</html>
